@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>DermaN - Görsel İlaç Takip</title>
+<meta name="theme-color" content="#0b7a75">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b7a75'/%3E%3Cg transform='rotate(-35 32 32)'%3E%3Crect x='14' y='22' width='36' height='20' rx='10' fill='%23ffffff'/%3E%3Cpath d='M32 22h8a10 10 0 0 1 0 20h-8z' fill='%23f59e0b'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f6f5;--card:#ffffff;--tx:#132a28;--mu:#546e6b;--pr:#0b7a75;--pr-soft:rgba(11,122,117,.12);
+  --ok:#16803d;--ok-soft:rgba(22,128,61,.12);--wa:#2563eb;--er:#dc2626;--sk:#64748b;--bd:#d4e2e0;--sh:0 2px 10px rgba(19,42,40,.06)
+}
+:root[data-t=dark]{
+  --bg:#0c1717;--card:#142424;--tx:#e8f3f1;--mu:#94b0ad;--pr:#149e98;--pr-soft:rgba(20,158,152,.18);
+  --ok:#22c55e;--ok-soft:rgba(34,197,94,.16);--wa:#60a5fa;--er:#f87171;--sk:#94a3b8;--bd:#253d3c;--sh:0 4px 14px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:18px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:96px}
+h1,h2,h3{margin:0 0 8px;line-height:1.25}
+h2{font-size:22px;margin-top:14px}
+header{background:var(--pr);color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+header .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+header h1{font-size:22px;margin:0;letter-spacing:.3px;white-space:nowrap}
+header select,header button{font:inherit;font-size:15px;font-weight:600;border-radius:12px;border:0;padding:8px 10px;min-height:44px;background:rgba(255,255,255,.95);color:#111;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none}
+header select{width:auto;max-width:148px;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+main{max-width:780px;margin:0 auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:2px solid var(--bd);z-index:20;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+nav button{flex:1;border:0;background:none;color:var(--mu);font-size:13px;font-weight:600;padding:8px 4px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav .on{color:var(--pr);font-weight:700;background:var(--pr-soft);box-shadow:inset 0 3px 0 var(--pr)}
+.ico{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:100%;height:100%;display:block}
+nav .ico{width:26px;height:26px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:var(--sh)}
+.dose{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.g{flex:1;min-width:160px}
+.g b{font-size:21px;display:block;margin-bottom:2px}
+/* Yatay, kirpilmayan ilac kutusu gorseli */
+.pic{width:136px;height:86px;border-radius:14px;background:var(--bg);border:1.5px solid var(--bd);display:grid;place-items:center;overflow:hidden;flex:none;position:relative}
+.pic img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
+.pic svg{width:52px;height:52px}
+.pic.l{width:100%;max-width:340px;height:185px;margin:0 auto 12px;border-radius:18px}
+.pic.l svg{width:88px;height:88px}
+.zoom-hint{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 6px;font-size:11px;display:flex;align-items:center;gap:3px}
+button{font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s ease}
+button:active{transform:scale(.98)}
+.ok{background:var(--ok);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-weight:700;min-height:54px;font-size:19px}
+.b2{background:var(--card);border:2px solid var(--bd);color:var(--tx);border-radius:14px;padding:10px 15px;min-height:48px;font-weight:600;font-size:16px}
+.bp{background:var(--pr);color:#fff;border:0;border-radius:14px;padding:12px 18px;min-height:54px;font-weight:700;font-size:18px}
+.bd{background:var(--er);color:#fff;border:0;border-radius:14px;padding:12px 16px;min-height:50px;font-weight:700}
+.bt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.w{width:100%}
+.b-t{border-left:9px solid var(--ok);background:linear-gradient(90deg,var(--ok-soft),var(--card) 35%)}
+.b-u{border-left:9px solid var(--wa)}
+.b-d{border-left:9px solid #f59e0b;background:rgba(245,158,11,.13)}
+.b-m{border-left:9px solid var(--er)}
+.b-s{border-left:9px solid var(--sk);opacity:.82}
+.c-t{background:var(--ok)}.c-u{background:var(--wa)}.c-d{background:#f59e0b;color:#111!important}.c-m{background:var(--er)}.c-s{background:var(--sk)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:10px;padding:4px 8px;margin:2px;font-size:14px;font-weight:600;color:#fff;cursor:pointer}
+.chip svg{width:14px;height:14px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin:1px}
+.tm{font-size:22px;font-weight:700;display:flex;align-items:center;gap:6px;margin-top:4px}
+.mu{color:var(--mu);font-size:15px}
+.badge-ok{display:inline-flex;align-items:center;gap:6px;background:var(--ok);color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:18px;margin:6px 0}
+.badge-skip{display:inline-flex;align-items:center;gap:6px;background:var(--sk);color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:18px;margin:6px 0}
+label{display:block;font-weight:700;margin:13px 0 5px;font-size:16px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}
+dialog{width:min(660px,96vw);max-height:92vh;overflow:auto;border:2px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--tx);padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.68)}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;min-height:48px;font-weight:700}
+.seg .on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.g7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cell{background:var(--card);border:1.5px solid var(--bd);border-radius:10px;min-height:68px;padding:4px;font-size:14px;cursor:pointer}
+.cell.now{border:3px solid var(--pr)}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.nav b{font-size:19px;text-align:center}
+#toast{position:fixed;top:70px;left:12px;right:12px;max-width:756px;margin:0 auto;background:#1e293b;color:#fff;padding:14px 16px;border-radius:16px;font-weight:700;z-index:50;display:none;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);align-items:center;justify-content:space-between;gap:10px;border:2px solid #f59e0b}
+.warn{background:rgba(245,158,11,.18);border:2px solid #f59e0b;border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:6px 0 12px}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+pre{white-space:pre-wrap;font:inherit;font-size:15px;margin:0}
+.big{font-size:20px;text-align:center;padding:24px}
+.med-ico-btn{width:54px;height:54px;padding:8px;border-radius:14px}
+.med-ico-btn svg{width:30px;height:30px}
+@media(max-width:480px){
+  .pic{width:116px;height:76px}
+  .ok{width:100%}
+}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<div id="toast"></div>
+<main id="mn"></main>
+<nav id="nv"></nav>
+<dialog id="dlg"></dialog>
+
+<script>
+const MAIL = "umitterzi@msn.com";
+const SITE = "https://umitterzi.github.io/DermaN/";
+
+/* Modern Vektorel SVG Ikon Seti */
+const SVG = {
+  // Ilac Turleri (Modern renkli/duotone vektorler)
+  pill: `<svg viewBox="0 0 48 48" fill="none"><g transform="rotate(-35 24 24)"><rect x="7" y="15" width="34" height="18" rx="9" fill="#0b7a75"/><path d="M24 15h8a9 9 0 0 1 0 18h-8z" fill="#f59e0b"/><rect x="11" y="18" width="10" height="3.5" rx="1.75" fill="#fff" opacity=".55"/></g></svg>`,
+  tablet: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="16" fill="#2563eb"/><circle cx="24" cy="24" r="12.5" stroke="#fff" stroke-width="1.8" opacity=".4"/><path d="M13 24h22" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  syrup: `<svg viewBox="0 0 48 48" fill="none"><rect x="18" y="6" width="12" height="6" rx="2" fill="#f59e0b"/><path d="M15 14h18l2 5v21a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V19l2-5z" fill="#0b7a75"/><rect x="16" y="23" width="16" height="12" rx="2" fill="#fff"/><path d="M24 26v6M21 29h6" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  drops: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 7C24 7 12 21 12 30a12 12 0 0 0 24 0c0-9-12-23-12-23z" fill="#0284c7"/><path d="M18 30a6 6 0 0 0 6 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".75"/></svg>`,
+  syringe: `<svg viewBox="0 0 48 48" fill="none"><g transform="rotate(-45 24 24)"><path d="M24 4v8M20 12h8v22h-8z" fill="#64748b"/><rect x="19" y="14" width="10" height="18" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><rect x="21" y="20" width="6" height="10" fill="#14b8a6"/><path d="M16 34h16M24 34v7M19 41h10" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/></g></svg>`,
+  inhaler: `<svg viewBox="0 0 48 48" fill="none"><path d="M18 8h12v14l7 7v9a3 3 0 0 1-3 3H22a4 4 0 0 1-4-4V8z" fill="#7c3aed"/><rect x="21" y="6" width="6" height="4" rx="1" fill="#cbd5e1"/><rect x="31" y="30" width="6" height="8" rx="1.5" fill="#fff" opacity=".85"/></svg>`,
+  cream: `<svg viewBox="0 0 48 48" fill="none"><path d="M14 10h20l-3 24H17L14 10z" fill="#ec4899"/><rect x="19" y="34" width="10" height="6" rx="1.5" fill="#cbd5e1"/><rect x="18" y="16" width="12" height="8" rx="2" fill="#fff" opacity=".85"/></svg>`,
+  eye: `<svg viewBox="0 0 48 48" fill="none"><path d="M6 24s7-11 18-11 18 11 18 11-7 11-18 11S6 24 6 24z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/><circle cx="24" cy="24" r="6" fill="#0284c7"/><circle cx="26" cy="22" r="2" fill="#fff"/></svg>`,
+  heart: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 41S8 30.5 8 18.5A9.5 9.5 0 0 1 24 12a9.5 9.5 0 0 1 16 6.5C40 30.5 24 41 24 41z" fill="#ef4444"/><path d="M14 23h5l2.5-5 4 10 2.5-5h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  box: `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="13" width="34" height="22" rx="4" fill="#0d9488"/><rect x="11" y="17" width="14" height="14" rx="2" fill="#fff"/><path d="M18 20v8M14 24h8" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/><path d="M29 20h8M29 25h6M29 29h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/></svg>`,
+
+  // Arayuz Ikonlari (Lucide / Tabler tarzi modern cizgisel ikonlar)
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>`,
+  cal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  meds: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
+  more: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  undo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`,
+  skip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  cam: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  img: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  save: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+  zoom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`,
+  warn: `<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  userPlus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>`
+};
+const ic = k => `<span class="ico">${SVG[k]||""}</span>`;
+const MED_ICONS = ["pill","tablet","box","syrup","drops","syringe","inhaler","cream","eye","heart"];
+
+// Eski emojilerden modern ikon anahtarlarina donusum
+const LEGACY_MAP = {"💊":"pill","💉":"syringe","💧":"drops","🧴":"cream","🧪":"syrup","🩹":"box","👁️":"eye","🌡️":"tablet","🥄":"syrup","🫁":"inhaler"};
+const getMedSvg = icon => SVG[MED_ICONS.includes(icon) ? icon : (LEGACY_MAP[icon] || "pill")];
+
+const T = {
+  tr: {
+    today:"Bugün", cal:"Takvim", meds:"İlaçlarım", more:"Daha",
+    next:"Sıradaki ilaç", take:"Aldım", takenDone:"Alındı", skippedDone:"Atlandı",
+    skip:"Atla", undo:"Geri Al", none:"Bugün için ilaç yok",
+    add:"İlaç ekle", edit:"Düzenle", del:"Sil", delq:"Bu ilaç silinsin mi?",
+    save:"Kaydet", close:"Kapat", name:"İlaç adı",
+    gen:"Etken madde (isteğe bağlı, İngilizce arama için)",
+    photo:"Kutu fotoğrafı (kırpılmadan tam görünür)",
+    camBtn:"Fotoğraf Çek", galBtn:"Galeriden Seç",
+    camErr:"Kamera açılamadı veya izin verilmedi. Galeriden fotoğraf seçebilirsiniz.",
+    icon:"Veya modern bir simge seç",
+    dose:"Kaç tane?", hint:"½ = kır, yarısını iç",
+    unit:"Birim (tablet, ml, damla...)", tab:"tablet",
+    sch:"Ne sıklıkla?", times:"Saatler", st:"İlk doz saati",
+    start:"Başlangıç tarihi", end:"Bitiş tarihi (isteğe bağlı)",
+    stock:"Kutuda kalan adet (isteğe bağlı)",
+    notes:"Notlar (ör. yemekten sonra)", leaf:"Kullanım, yan etki, prospektüs notları",
+    fetch:"İnternetten getir (İngilizce)", srch:"Türkçe prospektüs ara",
+    ics:"Takvime aktar", v_d:"Gün", v_w:"Hafta", v_m:"Ay", v_y:"Yıl",
+    l_t:"Alındı", l_u:"Yaklaşan", l_d:"Zamanı geldi", l_m:"Kaçırıldı", l_s:"Atlandı",
+    low:"Stok azalıyor!", bk:"Yedek al (JSON)", rs:"Yedekten geri yükle",
+    bkold:"30 günden uzun süredir yedek almadınız. Verileriniz sadece bu cihazda.",
+    fb:"Görüş ve öneri", fbp:"Görüş, öneri veya hata bildiriminizi yazın...",
+    send:"E-posta ile Gönder", share:"Arkadaşına öner",
+    help:"Nasıl kullanılır?",
+    helpx:"1) İlaçlarım > İlaç ekle: ad, kutu fotoğrafı, doz ve saatleri girin.\n2) Bugün ekranında zamanı gelen ilaçta yeşil Aldım düğmesine basın. Yanlışlıkla basarsanız Geri Al düğmesiyle geri alabilirsiniz.\n3) Takvim ekranında Gün/Hafta/Ay/Yıl görünümünü seçin.\n4) Telefonda alarm için Takvime aktar düğmesini kullanın.\n5) Ara sıra yedek alın.",
+    disc:"DermaN bir hatırlatma aracıdır; doktor veya eczacı tavsiyesinin yerini tutmaz. İlaç bilgilerini mutlaka prospektüsten ve doktorunuzdan doğrulayın.",
+    me:"Ben", prof:"Kişiler", addp:"Kişi ekle", ren:"Adı değiştir", pn:"Kişinin adı?", delp:"Bu kişiyi sil",
+    notif:"Bildirim ve ses izni ver", inst:"Program gibi kullan", install:"Programı yükle",
+    instx:"Android Chrome: ⋮ menüsü > Ana ekrana ekle / Uygulamayı yükle.\niPhone Safari: Paylaş > Ana Ekrana Ekle.\nBilgisayar Chrome/Edge: adres çubuğundaki yükle simgesi.",
+    welcome:"Hoş geldiniz!", en2:"İlaçlarınızı net kutu fotoğraflarıyla takip edin. Verileriniz yalnızca bu cihazda saklanır.",
+    nofd:"Bulunamadı. Etken maddeyi İngilizce yazıp deneyin veya Türkçe prospektüs arayın.",
+    full:"Depolama dolu! Fotoğrafları azaltın veya yedek alın.",
+    every:"Her {n} {u}", perday:"Günde {n} kez", due:"İlaç zamanı: ",
+    nodue:"Yaklaşan ilaç yok", imp:"Yedek yüklensin mi? Mevcut veriler silinir.",
+    bad:"Geçersiz dosya", shtxt:"DermaN: yaşlılar ve çocuklar için görsel ilaç takip uygulaması",
+    copy:"Bağlantıyı kopyala", copied:"Bağlantı kopyalandı", rem:"Kalan", kb:"adet",
+    units:{h:"saat",d:"gün",w:"hafta",m:"ay",y:"yıl"},
+    zoom:"Büyüt", undoToast:"İşlem kaydedildi."
+  },
+  en: {
+    today:"Today", cal:"Calendar", meds:"Medicines", more:"More",
+    next:"Next dose", take:"Taken", takenDone:"Taken", skippedDone:"Skipped",
+    skip:"Skip", undo:"Undo", none:"No doses today",
+    add:"Add medicine", edit:"Edit", del:"Delete", delq:"Delete this medicine?",
+    save:"Save", close:"Close", name:"Medicine name",
+    gen:"Active ingredient (optional, for English search)",
+    photo:"Box photo (shown in full without cropping)",
+    camBtn:"Take Photo", galBtn:"Choose Photo",
+    camErr:"Camera could not be opened or permission denied. You can choose a photo from gallery.",
+    icon:"Or pick a modern icon",
+    dose:"How many?", hint:"½ = break it and take half",
+    unit:"Unit (tablet, ml, drops...)", tab:"tablet",
+    sch:"How often?", times:"Times", st:"First dose time",
+    start:"Start date", end:"End date (optional)",
+    stock:"Remaining in box (optional)",
+    notes:"Notes (e.g. after meals)", leaf:"Usage, side effects, leaflet notes",
+    fetch:"Fetch online (English)", srch:"Search leaflet",
+    ics:"Add to calendar", v_d:"Day", v_w:"Week", v_m:"Month", v_y:"Year",
+    l_t:"Taken", l_u:"Upcoming", l_d:"Due now", l_m:"Missed", l_s:"Skipped",
+    low:"Running low!", bk:"Back up (JSON)", rs:"Restore from backup",
+    bkold:"No backup for over 30 days. Your data lives only on this device.",
+    fb:"Feedback", fbp:"Write your feedback or suggestion...",
+    send:"Send via E-mail", share:"Recommend to a friend",
+    help:"How to use",
+    helpx:"1) Medicines > Add medicine: enter name, box photo, dose and times.\n2) On Today, press the green Taken button when a dose is due. You can undo anytime.\n3) On Calendar, pick Day/Week/Month/Year.\n4) For phone alarms use Add to calendar on a medicine.\n5) Back up now and then.",
+    disc:"DermaN is a reminder tool and does not replace advice from a doctor or pharmacist. Always verify medicine information with the leaflet and your doctor.",
+    me:"Me", prof:"People", addp:"Add person", ren:"Rename", pn:"Person name?", delp:"Delete this person",
+    notif:"Allow notifications and sound", inst:"Use like an app", install:"Install app",
+    instx:"Android Chrome: ⋮ menu > Add to Home screen / Install app.\niPhone Safari: Share > Add to Home Screen.\nDesktop Chrome/Edge: install icon in the address bar.",
+    welcome:"Welcome!", en2:"Track your medicines with clear box photos. Your data stays on this device only.",
+    nofd:"Not found. Try the active ingredient in English or search the leaflet.",
+    full:"Storage full! Reduce photos or back up.",
+    every:"Every {n} {u}", perday:"{n} time(s) a day", due:"Medicine time: ",
+    nodue:"No upcoming doses", imp:"Restore backup? Current data will be replaced.",
+    bad:"Invalid file", shtxt:"DermaN: a visual medicine tracker for seniors and kids",
+    copy:"Copy link", copied:"Link copied", rem:"Left", kb:"pcs",
+    units:{h:"hour",d:"day",w:"week",m:"month",y:"year"},
+    zoom:"Zoom", undoToast:"Action saved."
+  }
+};
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+const D = $("#dlg");
+const t = k => T[S.lang][k];
+const esc = s => String(s??"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
+const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const tkey = d => dkey(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+const hm = d => pad(d.getHours())+":"+pad(d.getMinutes());
+const loc = () => S.lang=="tr"?"tr-TR":"en-GB";
+const FR = {0.25:"¼",0.5:"½",1:"1",1.5:"1½",2:"2",3:"3",4:"4"};
+const PAL = ["#0b7a75","#2563eb","#c2410c","#7c3aed","#be185d"];
+
+let S;
+try { S = JSON.parse(localStorage.getItem("derman")); } catch(e) {}
+S = S || {
+  profiles:[{id:"p1",name:"",color:PAL[0]}],
+  cur:"p1", meds:[], log:{},
+  lang:/^tr/i.test(navigator.language)?"tr":"en",
+  theme:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light",
+  last:Date.now()
+};
+const save = () => { try { localStorage.setItem("derman",JSON.stringify(S)); } catch(e) { alert(t("full")); } };
+
+let tab="today", cv="d", cd=new Date(), F, defer=null;
+let pinnedHero = null; // Ust kartta az once islem yapilan dozu yerinde tutar: {id, d}
+let toastTimer = null;
+
+const M = () => S.meds.filter(m => m.pid === S.cur);
+const uid = () => "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dz = m => FR[m.dose]+" "+(m.unit||t("tab"));
+const sum = m => {
+  const s = m.sched, u = t("units")[s.u]+(S.lang=="en"&&s.n>1?"s":"");
+  if (s.u=="d" && s.n==1) return t("perday").replace("{n}",s.times.length);
+  return t("every").replace("{n}",s.n).replace("{u}",u)+(s.u=="h"?"":" · "+s.times.join(", "));
+};
+
+function occ(m, a, b) {
+  const s=m.sched, r=[], st=new Date(m.start+"T00:00"), lim=m.end&&new Date(m.end+"T23:59")<b?new Date(m.end+"T23:59"):b;
+  if (s.u=="h") {
+    const [h,i] = s.st.split(":");
+    let x = new Date(st); x.setHours(+h,+i);
+    const p = s.n*36e5;
+    if (x<a) x = new Date(+x + Math.ceil((a-x)/p)*p);
+    for (; x<=lim && r.length<2000; x=new Date(+x+p)) r.push(new Date(x));
+    return r;
+  }
+  for (let k=0; k<6000; k++) {
+    const d = new Date(st);
+    if (s.u=="d") d.setDate(d.getDate()+k*s.n);
+    else if (s.u=="w") d.setDate(d.getDate()+7*k*s.n);
+    else if (s.u=="m") d.setMonth(d.getMonth()+k*s.n);
+    else d.setFullYear(d.getFullYear()+k*s.n);
+    if (d>lim) break;
+    for (const x of s.times) {
+      const [h,i] = x.split(":"), y = new Date(d);
+      y.setHours(+h,+i);
+      if (y>=a && y<=lim) r.push(y);
+    }
+  }
+  return r;
+}
+
+const stat = (m, d) => {
+  const v = S.log[m.id+"|"+tkey(d)];
+  if (v) return v;
+  const f = Date.now()-d;
+  return f<0 ? "u" : f<108e5 ? "d" : "m";
+};
+
+function bucket(a, b) {
+  const o = {};
+  for (const m of M()) for (const d of occ(m,a,b)) (o[dkey(d)] = o[dkey(d)]||[]).push({m,d});
+  for (const k in o) o[k].sort((x,y) => x.d-y.d);
+  return o;
+}
+const day = d => bucket(new Date(d.getFullYear(),d.getMonth(),d.getDate()), new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59))[dkey(d)] || [];
+
+const pic = (m, c="", allowZoom=false) => {
+  const zClick = (allowZoom && m.img) ? `onclick="event.stopPropagation();zoomImg('${m.id}')"` : "";
+  return `<div class="pic ${c}" ${zClick}>${m.img ? `<img src="${m.img}" alt="${esc(m.name)}">${allowZoom?`<span class="zoom-hint">${ic("zoom")}</span>`:""}` : getMedSvg(m.icon)}</div>`;
+};
+
+function zoomImg(id) {
+  const m = S.meds.find(x => x.id==id);
+  if (!m || !m.img) return;
+  dlg(`<h3 style="text-align:center">${esc(m.name)}</h3><div style="background:#fff;border-radius:16px;padding:8px;margin:10px 0;text-align:center"><img src="${m.img}" style="max-width:100%;max-height:70vh;object-fit:contain;border-radius:10px"></div><button class="bp w" onclick="D.close()">${t("close")}</button>`);
+}
+
+function nextDose() {
+  // Eger kullanici az once ust kartta bir ilaca "Aldim" veya "Atla" dediyse, o gun icinde bir sonraki doza kadar yerinde tut
+  if (pinnedHero) {
+    const pm = M().find(x => x.id === pinnedHero.id);
+    if (pm && dkey(pinnedHero.d) === dkey(new Date())) {
+      return {m: pm, d: pinnedHero.d, pinned: true};
+    } else {
+      pinnedHero = null;
+    }
+  }
+  let b = null;
+  const a = new Date(Date.now()-108e5), e = new Date(Date.now()+7e10);
+  for (const m of M()) {
+    const o = occ(m,a,e).find(d => !S.log[m.id+"|"+tkey(d)]);
+    if (o && (!b || o<b.d)) b = {m, d:o};
+  }
+  return b;
+}
+
+function dc(x) {
+  const {m,d} = x, k = tkey(d), s = stat(m,d);
+  return `<div class="card dose b-${s}">
+    <div onclick="show('${m.id}')" style="cursor:pointer">${pic(m,"",true)}</div>
+    <div class="g" onclick="show('${m.id}')" style="cursor:pointer">
+      <b>${esc(m.name)}</b>
+      <div>${dz(m)}</div>
+      <div class="tm">${s=="t"?ic("check"):s=="s"?ic("skip"):ic("clock")} ${hm(d)}</div>
+    </div>
+    ${s=="t"||s=="s"
+      ? `<button class="b2" onclick="mark('${m.id}','${k}','')">${ic("undo")} ${t("undo")}</button>`
+      : `<div class="bt"><button class="ok" onclick="mark('${m.id}','${k}','t')">${ic("check")} ${t("take")}</button><button class="b2" onclick="mark('${m.id}','${k}','s')">${ic("skip")} ${t("skip")}</button></div>`
+    }
+  </div>`;
+}
+
+function showUndoToast(medName, id, k) {
+  const el = $("#toast");
+  clearTimeout(toastTimer);
+  el.innerHTML = `<span>${esc(medName)} · ${t("undoToast")}</span><button class="b2" style="min-height:40px;padding:6px 12px" onclick="mark('${id}','${k}','');$('#toast').style.display='none'">${ic("undo")} ${t("undo")}</button>`;
+  el.style.display = "flex";
+  toastTimer = setTimeout(() => { el.style.display = "none"; }, 9000);
+}
+
+function mark(id, k, v, fromHero=false) {
+  const m = S.meds.find(x => x.id==id), key = id+"|"+k, o = S.log[key];
+  if (v) {
+    S.log[key] = v;
+    if (fromHero) {
+      const [dt, tm] = k.split("T");
+      const [yy, mm, dd] = dt.split("-").map(Number);
+      const [hh, mi] = tm.split(":").map(Number);
+      pinnedHero = {id, d: new Date(yy, mm-1, dd, hh, mi)};
+    }
+    showUndoToast(m.name, id, k);
+  } else {
+    delete S.log[key];
+    // Geri alindiginda pinnedHero ayni dozsa kalsin ki kullanici tekrar gorebilsin
+  }
+  if (m.stock!=="" && m.stock!=null) {
+    if (v=="t" && o!="t") m.stock = Math.max(0, m.stock - m.dose);
+    else if (o=="t" && v!="t") m.stock += m.dose;
+  }
+  save();
+  render();
+  if (D.open) D.close();
+}
+
+function vToday() {
+  let h = "";
+  if (Date.now()-S.last > 2592e6) {
+    h += `<div class="warn"><span>${ic("warn")} ${t("bkold")}</span><button class="b2" onclick="tab='more';render()">${ic("save")} ${t("bk")}</button></div>`;
+  }
+  const low = M().filter(m => m.stock!=="" && m.stock!=null && m.stock<=m.dose*3);
+  low.forEach(m => h += `<div class="warn"><span>${ic("warn")} ${t("low")} <b>${esc(m.name)}</b>: ${m.stock} ${t("kb")}</span></div>`);
+
+  const n = nextDose();
+  h += `<h2>${t("next")}</h2>`;
+  if (n) {
+    const df = n.d - Date.now(), s = stat(n.m, n.d), k = tkey(n.d);
+    const isDone = (s === "t" || s === "s");
+    h += `<div class="card b-${s}" style="text-align:center">
+      ${pic(n.m,"l",true)}
+      <h2 style="margin:4px 0">${esc(n.m.name)}</h2>
+      <div style="font-size:19px">${dz(n.m)}</div>
+      <div class="tm" style="justify-content:center">${ic("clock")} ${n.d.toLocaleString(loc(),{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div>
+      ${isDone
+        ? `<div class="${s=="t"?"badge-ok":"badge-skip"}">${s=="t"?ic("check"):ic("skip")} ${s=="t"?t("takenDone"):t("skippedDone")}</div>
+           <div class="bt" style="justify-content:center;margin-top:8px">
+             <button class="b2" style="min-height:52px;font-size:18px" onclick="mark('${n.m.id}','${k}','',true)">${ic("undo")} ${t("undo")}</button>
+           </div>`
+        : `<div class="mu">${df>0?(df<36e5?Math.ceil(df/6e4)+" "+(S.lang=="tr"?"dk":"min"):df<864e5?Math.floor(df/36e5)+" "+(S.lang=="tr"?"sa":"h")+" "+Math.round(df%36e5/6e4)+" "+(S.lang=="tr"?"dk":"min"):""):""}</div>
+           <div class="bt" style="justify-content:center;margin-top:12px">
+             <button class="ok" onclick="mark('${n.m.id}','${k}','t',true)">${ic("check")} ${t("take")}</button>
+             <button class="b2" onclick="mark('${n.m.id}','${k}','s',true)">${ic("skip")} ${t("skip")}</button>
+           </div>`
+      }
+    </div>`;
+  } else {
+    h += `<div class="card big">${t("nodue")}</div>`;
+  }
+
+  const L = day(new Date());
+  h += `<h2>${t("today")}</h2>` + (L.length ? L.map(dc).join("") : `<div class="card big">${t("none")}</div>`);
+  return h + `<button class="bp w" onclick="frm()">${ic("plus")} ${t("add")}</button>`;
+}
+
+function vMeds() {
+  return `<h2>${t("meds")}</h2>` + M().map(m => {
+    const nx = occ(m, new Date(), new Date(Date.now()+7e10))[0];
+    return `<div class="card dose" onclick="show('${m.id}')" style="cursor:pointer">
+      ${pic(m,"",true)}
+      <div class="g">
+        <b>${esc(m.name)}</b>
+        <div>${dz(m)} · ${sum(m)}</div>
+        ${nx ? `<div class="mu">${nx.toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div>` : ""}
+        ${m.stock!==""&&m.stock!=null&&m.stock<=m.dose*3 ? `<div style="color:var(--er);font-weight:700">${t("low")} (${m.stock})</div>` : ""}
+      </div>
+    </div>`;
+  }).join("") + `<button class="bp w" onclick="frm()">${ic("plus")} ${t("add")}</button>`;
+}
+
+function lg() {
+  return `<div class="lg">${["t","u","d","m","s"].map(s => `<span><i class="dot c-${s}"></i> ${t("l_"+s)}</span>`).join("")}</div>`;
+}
+const chip = x => `<span class="chip c-${stat(x.m,x.d)}" onclick="show('${x.m.id}')">${hm(x.d)} ${esc(x.m.name.slice(0,11))}</span>`;
+
+function vCal() {
+  const y = cd.getFullYear(), mo = cd.getMonth();
+  let h = `<div class="seg">${["d","w","m","y"].map(v => `<button class="${cv==v?"on":""}" onclick="cv='${v}';render()">${t("v_"+v)}</button>`).join("")}</div>`;
+  const mv = n => {
+    if (cv=="d") cd.setDate(cd.getDate()+n);
+    else if (cv=="w") cd.setDate(cd.getDate()+7*n);
+    else if (cv=="m") { cd.setDate(1); cd.setMonth(cd.getMonth()+n); }
+    else cd.setFullYear(y+n);
+    render();
+  };
+  window.mv = mv;
+  const ttl = cv=="d" ? cd.toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"})
+            : cv=="w" ? cd.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"})+" …"
+            : cv=="m" ? cd.toLocaleDateString(loc(),{month:"long",year:"numeric"}) : y;
+  h += `<div class="nav"><button class="b2" onclick="mv(-1)">◀</button><b>${ttl}</b><button class="b2" onclick="mv(1)">▶</button></div>` + lg();
+
+  if (cv=="d") {
+    const L = day(cd);
+    h += L.length ? L.map(dc).join("") : `<div class="card big">${t("none")}</div>`;
+  } else if (cv=="w") {
+    const s = new Date(cd); s.setDate(s.getDate()-(s.getDay()+6)%7);
+    const B = bucket(new Date(s.getFullYear(),s.getMonth(),s.getDate()), new Date(s.getFullYear(),s.getMonth(),s.getDate()+6,23,59,59));
+    for (let i=0; i<7; i++) {
+      const d = new Date(s); d.setDate(s.getDate()+i);
+      h += `<div class="card" style="padding:10px"><b style="cursor:pointer" onclick="cd=new Date(${+d});cv='d';render()">${d.toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"short"})}</b><div style="margin-top:4px">${(B[dkey(d)]||[]).map(chip).join("")||'<span class="mu">–</span>'}</div></div>`;
+    }
+  } else if (cv=="m") {
+    const f = new Date(y,mo,1), B = bucket(f, new Date(y,mo+1,0,23,59,59)), off = (f.getDay()+6)%7, n = new Date(y,mo+1,0).getDate();
+    h += `<div class="g7">` + [...Array(7)].map((_,i) => `<b class="mu" style="text-align:center">${new Date(2024,0,1+i).toLocaleDateString(loc(),{weekday:"short"})}</b>`).join("") + "<i></i>".repeat(off);
+    for (let i=1; i<=n; i++) {
+      const d = new Date(y,mo,i), L = B[dkey(d)]||[];
+      h += `<div class="cell ${dkey(d)==dkey(new Date())?"now":""}" onclick="cd=new Date(${+d});cv='d';render()"><b>${i}</b><br>${L.map(x => `<i class="dot c-${stat(x.m,x.d)}"></i>`).join("")}</div>`;
+    }
+    h += "</div>";
+  } else {
+    const B = bucket(new Date(y,0,1), new Date(y,11,31,23,59,59));
+    h += `<div class="yr">` + [...Array(12)].map((_,i) => {
+      const c = {t:0,u:0,d:0,m:0,s:0};
+      for (const k in B) if (+k.slice(5,7)==i+1) B[k].forEach(x => c[stat(x.m,x.d)]++);
+      return `<div class="card" style="padding:10px;cursor:pointer" onclick="cd=new Date(${y},${i},1);cv='m';render()"><b>${new Date(y,i,1).toLocaleDateString(loc(),{month:"long"})}</b><div style="margin-top:4px">${["t","u","d","m","s"].filter(s => c[s]).map(s => `<span class="chip c-${s}">${c[s]}</span>`).join("")||'<span class="mu">–</span>'}</div></div>`;
+    }).join("") + "</div>";
+  }
+  return h;
+}
+
+function show(id) {
+  const m = S.meds.find(x => x.id==id);
+  const nx = occ(m, new Date(), new Date(Date.now()+7e10)).slice(0,5);
+  dlg(`${pic(m,"l",true)}
+    <h2 style="text-align:center">${esc(m.name)}</h2>
+    <div class="card">
+      <b>${dz(m)}</b><br>${sum(m)}
+      ${m.stock!==""&&m.stock!=null ? `<br>${t("rem")}: ${m.stock} ${t("kb")}` : ""}
+      ${m.notes ? `<br>${esc(m.notes)}` : ""}
+    </div>
+    <div class="card">${nx.map(d => `<div>${d.toLocaleString(loc(),{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</div>`).join("")}</div>
+    ${m.leaf ? `<div class="card"><pre>${esc(m.leaf)}</pre></div>` : ""}
+    <div class="bt">
+      <button class="bp" onclick="frm('${id}')">${ic("edit")} ${t("edit")}</button>
+      <button class="b2" onclick="ics(S.meds.filter(x=>x.id=='${id}'))">${ic("cal")} ${t("ics")}</button>
+      <button class="b2" onclick="srch('${id}')">${ic("search")} ${t("srch")}</button>
+      <button class="bd" onclick="rm('${id}')">${ic("trash")} ${t("del")}</button>
+      <button class="b2" onclick="D.close()">${t("close")}</button>
+    </div>`);
+}
+
+const srch = id => {
+  const m = S.meds.find(x => x.id==id);
+  open("https://www.google.com/search?q="+encodeURIComponent(m.name+(S.lang=="tr"?" kullanma talimatı prospektüs yan etkileri":" patient information leaflet side effects")),"_blank");
+};
+
+function rm(id) {
+  if (!confirm(t("delq"))) return;
+  S.meds = S.meds.filter(m => m.id!=id);
+  if (pinnedHero && pinnedHero.id === id) pinnedHero = null;
+  save(); D.close(); render();
+}
+
+function dlg(h) { D.innerHTML = h; if (!D.open) D.showModal(); }
+
+function frm(id) {
+  F = id ? JSON.parse(JSON.stringify(S.meds.find(m => m.id==id)))
+         : {id:uid(), pid:S.cur, name:"", gen:"", icon:"pill", img:"", dose:1, unit:"", sched:{u:"d",n:1,times:["08:00"],st:"08:00"}, start:dkey(new Date()), end:"", stock:"", notes:"", leaf:""};
+  fr();
+}
+
+/* Dogrudan Kamera Cekimi (getUserMedia + mobil capture fallback) */
+let camStream = null;
+function stopCam() {
+  if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; }
+}
+
+async function openCam() {
+  collect();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    // Eski tarayicilarda dogrudan mobil kamera inputunu tetikle
+    $("#pf_cam").click();
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false});
+    dlg(`<h3>${t("camBtn")}</h3>
+      <div style="background:#000;border-radius:16px;overflow:hidden;margin:10px 0">
+        <video id="cam_v" autoplay playsinline style="width:100%;max-height:60vh;display:block;object-fit:contain"></video>
+      </div>
+      <div class="bt">
+        <button class="bp" style="flex:1" onclick="snapCam()">${ic("cam")} ${t("camBtn")}</button>
+        <button class="b2" onclick="stopCam();fr()">${t("close")}</button>
+      </div>`);
+    const v = $("#cam_v");
+    v.srcObject = camStream;
+  } catch (err) {
+    // Izin reddedildiyse veya masaustunde kamera yoksa dosya seciciye yonlendir
+    alert(t("camErr"));
+    $("#pf_cam").click();
+  }
+}
+
+function snapCam() {
+  const v = $("#cam_v");
+  if (!v || !v.videoWidth) return;
+  const maxDim = 840;
+  const k = Math.min(1, maxDim / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.round(v.videoWidth * k);
+  c.height = Math.round(v.videoHeight * k);
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  F.img = c.toDataURL("image/jpeg", 0.78);
+  stopCam();
+  fr();
+}
+
+function fr() {
+  stopCam();
+  const s = F.sched;
+  const curIcon = MED_ICONS.includes(F.icon) ? F.icon : (LEGACY_MAP[F.icon] || "pill");
+  dlg(`<h2>${F.name ? esc(F.name) : t("add")}</h2>
+    <label>${t("photo")}</label>
+    <div style="margin-bottom:8px">${pic(F,"l")}</div>
+    <div class="bt">
+      <button type="button" class="bp" onclick="openCam()">${ic("cam")} ${t("camBtn")}</button>
+      <label class="b2" style="margin:0;cursor:pointer">${ic("img")} ${t("galBtn")}<input type="file" id="pf" accept="image/*" onchange="shr(this.files[0])" hidden></label>
+      <input type="file" id="pf_cam" accept="image/*" capture="environment" onchange="shr(this.files[0])" hidden>
+      ${F.img ? `<button type="button" class="bd" onclick="collect();F.img='';fr()">${ic("trash")}</button>` : ""}
+    </div>
+    <label>${t("icon")}</label>
+    <div class="bt">${MED_ICONS.map(i => `<button type="button" class="med-ico-btn ${curIcon==i&&!F.img?"bp":"b2"}" onclick="collect();F.icon='${i}';F.img='';fr()">${SVG[i]}</button>`).join("")}</div>
+    <label>${t("name")}</label><input id="f_name" value="${esc(F.name)}">
+    <label>${t("gen")}</label><input id="f_gen" value="${esc(F.gen)}">
+    <label>${t("dose")} <span class="mu">(${t("hint")})</span></label>
+    <select id="f_dose">${Object.keys(FR).map(k => `<option value="${k}" ${F.dose==k?"selected":""}>${FR[k]}</option>`).join("")}</select>
+    <label>${t("unit")}</label><input id="f_unit" value="${esc(F.unit)}" placeholder="${t("tab")}">
+    <label>${t("sch")}</label>
+    <div class="bt">
+      <input id="f_n" type="number" min="1" value="${s.n}" style="width:90px">
+      <select id="f_u" style="flex:1" onchange="collect();fr()">${["h","d","w","m","y"].map(u => `<option value="${u}" ${s.u==u?"selected":""}>${t("units")[u]}</option>`).join("")}</select>
+    </div>
+    ${s.u=="h"
+      ? `<label>${t("st")}</label><input id="f_st" type="time" value="${s.st}">`
+      : `<label>${t("times")}</label>${s.times.map((x,i) => `<div class="bt" style="margin-bottom:6px"><input class="tmi" type="time" value="${x}" style="flex:1"><button type="button" class="b2" onclick="collect();F.sched.times.splice(${i},1);if(!F.sched.times.length)F.sched.times=['08:00'];fr()">✕</button></div>`).join("")}<button type="button" class="b2" onclick="collect();F.sched.times.push('12:00');fr()">${ic("plus")}</button>`
+    }
+    <label>${t("start")}</label><input id="f_start" type="date" value="${F.start}">
+    <label>${t("end")}</label><input id="f_end" type="date" value="${F.end}">
+    <label>${t("stock")}</label><input id="f_stock" type="number" min="0" step="0.25" value="${F.stock}">
+    <label>${t("notes")}</label><input id="f_notes" value="${esc(F.notes)}">
+    <label>${t("leaf")}</label><textarea id="f_leaf" rows="5">${esc(F.leaf)}</textarea>
+    <div class="bt" style="margin:8px 0"><button type="button" class="b2" onclick="getLeaf()">${ic("globe")} ${t("fetch")}</button></div>
+    <div class="bt">
+      <button type="button" class="bp" onclick="sv()">${ic("check")} ${t("save")}</button>
+      <button type="button" class="b2" onclick="stopCam();D.close()">${t("close")}</button>
+    </div>`);
+}
+
+function collect() {
+  const g = i => $("#f_"+i)?.value;
+  if (!$("#f_name")) return;
+  F.name = g("name").trim();
+  F.gen = g("gen").trim();
+  F.dose = +g("dose");
+  F.unit = g("unit").trim();
+  const s = F.sched;
+  s.u = g("u");
+  s.n = Math.max(1, parseInt(g("n"))||1);
+  if (s.u=="h") s.st = g("st")||"08:00";
+  else s.times = [...document.querySelectorAll(".tmi")].map(x => x.value||"08:00");
+  F.start = g("start")||dkey(new Date());
+  F.end = g("end");
+  const k = g("stock");
+  F.stock = k==="" ? "" : +k;
+  F.notes = g("notes").trim();
+  F.leaf = g("leaf");
+}
+
+function sv() {
+  collect();
+  if (!F.name) { $("#f_name").focus(); return; }
+  const i = S.meds.findIndex(m => m.id==F.id);
+  if (i<0) S.meds.push(F); else S.meds[i] = F;
+  save(); D.close(); render();
+}
+
+function shr(f) {
+  if (!f) return;
+  collect();
+  const r = new FileReader();
+  r.onload = () => {
+    const i = new Image();
+    i.onload = () => {
+      // Kutu uzerindeki yazilarin net okunmasi icin 840px cozunurluk ve kirpmasiz tam boyut
+      const k = Math.min(1, 840 / Math.max(i.width, i.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(i.width * k);
+      c.height = Math.round(i.height * k);
+      c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+      F.img = c.toDataURL("image/jpeg", 0.78);
+      fr();
+    };
+    i.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+async function getLeaf() {
+  collect();
+  const n = F.gen || F.name;
+  if (!n) return;
+  try {
+    const q = encodeURIComponent(n);
+    const r = await fetch(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${q}"+OR+openfda.brand_name:"${q}"&limit=1`);
+    if (!r.ok) throw 0;
+    const j = (await r.json()).results[0];
+    const g = k => (j[k]||["-"])[0].slice(0,800);
+    F.leaf = (F.leaf ? F.leaf+"\n\n" : "") + "USE: "+g("indications_and_usage")+"\n\nSIDE EFFECTS: "+g("adverse_reactions")+"\n\nWARNINGS: "+g("warnings")+"\n\n(Source: openFDA)";
+  } catch(e) { alert(t("nofd")); }
+  fr();
+}
+
+function dl(txt, name, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt],{type}));
+  a.download = name;
+  a.click();
+}
+
+function ics(L) {
+  const R = {h:"HOURLY",d:"DAILY",w:"WEEKLY",m:"MONTHLY",y:"YEARLY"};
+  const e = s => String(s).replace(/[,;]/g,"\\$&").replace(/\n/g,"\\n");
+  const z = new Date().toISOString().replace(/[-:]|\.\d+/g,"");
+  const o = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//DermaN//TR"];
+  for (const m of L) {
+    const s = m.sched;
+    (s.u=="h"?[s.st]:s.times).forEach((x,i) => {
+      const [h,mi] = x.split(":"), f = m.start.replace(/-/g,"")+"T"+h+mi+"00";
+      o.push("BEGIN:VEVENT",`UID:${m.id}-${i}@derman`,"DTSTAMP:"+z,"DTSTART:"+f,`RRULE:FREQ=${R[s.u]};INTERVAL=${s.n}`+(m.end?";UNTIL="+m.end.replace(/-/g,"")+"T235959":""),"SUMMARY:"+e(m.name+" ("+dz(m)+")"),"DESCRIPTION:"+e(m.notes||""),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(m.name),"TRIGGER:PT0M","END:VALARM","END:VEVENT");
+    });
+  }
+  o.push("END:VCALENDAR");
+  dl(o.join("\r\n"),"derman.ics","text/calendar");
+}
+
+function sendFeedback() {
+  const txt = $("#fbt").value.trim();
+  location.href = `mailto:${MAIL}?subject=${encodeURIComponent("DermaN - Görüş ve Öneri")}&body=${encodeURIComponent(txt)}`;
+}
+
+function vMore() {
+  const inst = matchMedia("(display-mode:standalone)").matches;
+  return `<h2>${t("inst")}</h2>
+    <div class="card">${inst ? `${ic("check")} Yüklü` : (defer ? `<button class="bp w" onclick="doInst()">${t("install")}</button>` : `<pre>${t("instx")}</pre>`)}</div>
+    <h2>${t("prof")}</h2>
+    <div class="card"><div class="bt">
+      <button class="b2" onclick="addP()">${ic("userPlus")} ${t("addp")}</button>
+      <button class="b2" onclick="renP()">${ic("edit")} ${t("ren")}</button>
+      ${S.profiles.length>1 ? `<button class="bd" onclick="delP()">${ic("trash")} ${t("delp")}</button>` : ""}
+    </div></div>
+    <h2>${t("cal")} / ${t("bk")}</h2>
+    <div class="card bt">
+      <button class="b2" onclick="ics(M())">${ic("cal")} ${t("ics")}</button>
+      <button class="b2" onclick="bk()">${ic("save")} ${t("bk")}</button>
+      <label class="b2" style="margin:0;cursor:pointer">${ic("up")} ${t("rs")}<input type="file" accept=".json" onchange="rst(this.files[0])" hidden></label>
+      <button class="b2" onclick="Notification.requestPermission();beep()">${ic("bell")} ${t("notif")}</button>
+    </div>
+    <h2>${t("help")}</h2>
+    <div class="card"><pre>${t("helpx")}</pre></div>
+    <h2>${t("fb")}</h2>
+    <div class="card">
+      <textarea id="fbt" rows="4" placeholder="${t("fbp")}"></textarea>
+      <div class="mu" style="margin-top:6px">Alıcı: <b>${MAIL}</b></div>
+      <button class="bp w" style="margin-top:10px" onclick="sendFeedback()">${t("send")}</button>
+    </div>
+    <h2>${t("share")}</h2>
+    <div class="card bt">
+      <button class="bp" onclick="navigator.share?navigator.share({title:'DermaN',text:t('shtxt'),url:SITE}):0">${ic("share")} ${t("share")}</button>
+      <a class="b2" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(t("shtxt")+" "+SITE)}">WhatsApp</a>
+      <button class="b2" onclick="navigator.clipboard.writeText(SITE);alert(t('copied'))">${t("copy")}</button>
+    </div>
+    <p class="mu">${t("disc")}</p>`;
+}
+
+const addP = () => { const n = prompt(t("pn")); if (!n) return; const id = uid(); S.profiles.push({id,name:n,color:PAL[S.profiles.length%5]}); S.cur=id; save(); render(); };
+const renP = () => { const p = S.profiles.find(x => x.id==S.cur), n = prompt(t("pn"),p.name); if (n) { p.name=n; save(); render(); } };
+const delP = () => { if (!confirm(t("delq"))) return; S.meds = S.meds.filter(m => m.pid!=S.cur); S.profiles = S.profiles.filter(p => p.id!=S.cur); S.cur = S.profiles[0].id; save(); render(); };
+
+function bk() { S.last = Date.now(); save(); dl(JSON.stringify(S),"derman-yedek-"+dkey(new Date())+".json","application/json"); render(); }
+function rst(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result);
+      if (!Array.isArray(j.meds) || !Array.isArray(j.profiles)) throw 0;
+      if (!confirm(t("imp"))) return;
+      S = j; S.last = Date.now(); save(); render();
+    } catch(e) { alert(t("bad")); }
+  };
+  r.readAsText(f);
+}
+
+function beep() {
+  try {
+    const c = new AudioContext();
+    [0,.35,.7].forEach(o => {
+      const s = c.createOscillator(), g = c.createGain();
+      s.connect(g); g.connect(c.destination);
+      s.frequency.value = 880; g.gain.value = .25;
+      s.start(c.currentTime+o); s.stop(c.currentTime+o+.2);
+    });
+  } catch(e) {}
+  navigator.vibrate && navigator.vibrate([300,150,300]);
+}
+
+const seen = new Set();
+function tick() {
+  const now = new Date();
+  for (const m of S.meds) {
+    for (const d of occ(m, new Date(+now-6e5), now)) {
+      const k = m.id+"|"+tkey(d);
+      if (!S.log[k] && !seen.has(k)) {
+        seen.add(k);
+        const x = t("due")+m.name+" ("+dz(m)+")";
+        const el = $("#toast");
+        el.innerHTML = `<span>${ic("bell")} ${esc(x)}</span><button class="ok" style="min-height:40px;padding:6px 12px;font-size:15px" onclick="mark('${m.id}','${tkey(d)}','t');$('#toast').style.display='none'">${ic("check")} ${t("take")}</button>`;
+        el.style.display = "flex";
+        beep();
+        try { if (Notification.permission=="granted") new Notification("DermaN",{body:x}); } catch(e) {}
+      }
+    }
+  }
+  if (tab=="today" && !D.open) render();
+}
+
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); defer = e; });
+const doInst = () => defer && defer.prompt();
+
+function render() {
+  document.documentElement.dataset.t = S.theme;
+  document.documentElement.lang = S.lang;
+  const p = S.profiles.find(x => x.id==S.cur);
+  document.documentElement.style.setProperty("--pr", p.color);
+
+  $("#hd").innerHTML = `<div class="brand"><span style="width:30px;height:30px;display:inline-flex">${SVG.pill}</span><h1>DermaN</h1></div>
+    <select onchange="S.cur=this.value;pinnedHero=null;save();render()">${S.profiles.map(x => `<option value="${x.id}" ${x.id==S.cur?"selected":""}>${esc(x.name||t("me"))}</option>`).join("")}</select>
+    <button onclick="S.theme=S.theme=='dark'?'light':'dark';save();render()">${ic(S.theme=="dark"?"sun":"moon")}</button>
+    <button onclick="S.lang=S.lang=='tr'?'en':'tr';save();render()">${S.lang=="tr"?"EN":"TR"}</button>`;
+
+  $("#nv").innerHTML = [["today","home"],["cal","cal"],["meds","meds"],["more","more"]].map(([k,i]) => `<button class="${tab==k?"on":""}" onclick="tab='${k}';render()">${ic(i)}<span>${t(k)}</span></button>`).join("");
+  $("#mn").innerHTML = ({today:vToday, cal:vCal, meds:vMeds, more:vMore})[tab]();
+}
+
+// PWA Manifest ve Modern Uygulama Ikonu Uretimi
+(() => {
+  const icPng = n => {
+    const c = document.createElement("canvas"); c.width = c.height = n;
+    const x = c.getContext("2d");
+    x.fillStyle = "#0b7a75";
+    x.beginPath(); x.roundRect(0,0,n,n,n*.22); x.fill();
+    x.save(); x.translate(n/2,n/2); x.rotate(-Math.PI/5);
+    x.fillStyle = "#ffffff";
+    x.beginPath(); x.roundRect(-n*.3,-n*.14,n*.6,n*.28,n*.14); x.fill();
+    x.fillStyle = "#f59e0b";
+    x.beginPath(); x.roundRect(0,-n*.14,n*.3,n*.28,n*.14); x.fill();
+    x.restore();
+    return c.toDataURL();
+  };
+  try {
+    const a = icPng(192), b = icPng(512);
+    const m = {name:"DermaN",short_name:"DermaN",start_url:location.href.split("#")[0],scope:location.href.split("#")[0].replace(/[^/]*$/,""),display:"standalone",background_color:"#0b7a75",theme_color:"#0b7a75",icons:[{src:a,sizes:"192x192",type:"image/png"},{src:b,sizes:"512x512",type:"image/png"}]};
+    const l = document.createElement("link"); l.rel = "manifest"; l.href = URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
+    document.head.append(l);
+    const i = document.createElement("link"); i.rel = "apple-touch-icon"; i.href = a; document.head.append(i);
+  } catch(e) {}
+})();
+
+render();
+setInterval(tick, 3e4);
+tick();
+
+if (!S.seen && !matchMedia("(display-mode:standalone)").matches) {
+  S.seen = 1; save();
+  setTimeout(() => dlg(`<h2>${t("welcome")}</h2><p>${t("en2")}</p><div class="card"><h3>${t("inst")}</h3>${defer?`<button class="bp w" onclick="doInst()">${t("install")}</button>`:`<pre>${t("instx")}</pre>`}</div><button class="b2 w" onclick="D.close()">${t("close")}</button>`), 600);
+}
+</script>
+</body>
+</html>
